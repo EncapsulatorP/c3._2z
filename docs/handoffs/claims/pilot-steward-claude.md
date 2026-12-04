@@ -8,7 +8,7 @@
 | Base | `main` at `7e8fb577bd3eb8da2e358d691164a9fee5c75f9b` (same commit as `dev` and `qa` at start) |
 | Target | `dev` |
 | Started | 2026-12-04T17:15Z |
-| Status | in progress |
+| Status | delivered for review (pull request to `dev`); see `docs/handoffs/pilot-steward-handoff.md` |
 
 ## Paths this claim adds
 
