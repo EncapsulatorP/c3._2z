@@ -63,3 +63,10 @@ The project grew from Zolton’s question about which patterns in the digits of 
 ## Conjectural · Recamán and exclusion models
 
 The [Recamán lab](index.html#conjectural) compares wall filters, duplicate counts, and alternative step rules over finite runs. Each count refers to the selected rule and step count. A quantitative correspondence with the toy optical blockade remains an open question.
+
+## Where things are
+
+- [MAP.md](MAP.md) lists every script, output folder and page: the question each one answers, what it reads and writes, which part of `results.md`, this README or `index.html` it backs, and its status in the repository's own wording.
+- [run_all.py](run_all.py) runs the eight `omega_stability_tests*.py` scripts in order and prints one summary table: `python run_all.py` (add `--applications` for the three application scripts, `--quick` for reduced parameters). It writes to `checks/_run/` and leaves `outputs/` as it is.
+- [checks/run_report.md](checks/run_report.md) records a full run: command, runtime, exit code and key numbers for each script, next to the numbers in `results.md`.
+- Smoke tests: `python -m pip install -r requirements.txt` then `python -m pytest tests -q`.
