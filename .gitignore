@@ -1,0 +1,8 @@
+# Python bytecode. The __pycache__ files that are already tracked stay tracked;
+# this only keeps new ones out of future commits.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Scratch output of run_all.py (reference outputs live in outputs/).
+checks/_run/
