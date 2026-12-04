@@ -192,8 +192,25 @@ def compare_with_reference(fresh: Path, reference: Path) -> str:
     return "identical" if differing == 0 else f"{differing} of {len(old)} lines differ"
 
 
+def _mtime_ns(path: Path) -> int | None:
+    try:
+        return path.stat().st_mtime_ns
+    except OSError:
+        return None
+
+
 def run_script(script: Script, out_root: Path, quick: bool, timeout: float) -> Result:
+    # The child runs with cwd=ROOT, so a relative output root has to be made
+    # absolute here (relative to the caller's directory) for parent and child
+    # to mean the same place.
+    out_root = Path(out_root).resolve()
     output_dir = out_root / script.key
+    summary_path = output_dir / "summary.txt"
+    # A summary left by an earlier run must not be reported as this run's.
+    # Nothing is deleted: the file counts as fresh only if this invocation
+    # created it or rewrote it.
+    mtime_before = _mtime_ns(summary_path)
+    wall_started_ns = time.time_ns()
     command = [sys.executable, script.path, "--output-dir", str(output_dir)]
     if quick:
         command += list(script.quick_args)
@@ -206,8 +223,11 @@ def run_script(script: Script, out_root: Path, quick: bool, timeout: float) -> R
         returncode, stderr = 124, f"timed out after {timeout:.0f}s"
     seconds = time.perf_counter() - started
 
-    summary_path = output_dir / "summary.txt"
-    summary = summary_path.read_text(encoding="utf-8") if summary_path.exists() else ""
+    mtime_after = _mtime_ns(summary_path)
+    summary_is_fresh = mtime_after is not None and (
+        mtime_before is None or mtime_after != mtime_before or mtime_after >= wall_started_ns
+    )
+    summary = summary_path.read_text(encoding="utf-8") if summary_is_fresh else ""
     numbers = []
     for label, pattern in script.key_numbers:
         match = re.search(pattern, summary)
@@ -219,7 +239,11 @@ def run_script(script: Script, out_root: Path, quick: bool, timeout: float) -> R
         returncode=returncode,
         seconds=seconds,
         numbers=numbers,
-        reference_diff=compare_with_reference(summary_path, ROOT / script.reference_dir / "summary.txt"),
+        reference_diff=(
+            compare_with_reference(summary_path, ROOT / script.reference_dir / "summary.txt")
+            if summary_is_fresh
+            else "no fresh summary"
+        ),
         output_dir=output_dir,
         stderr_tail="\n".join(stderr.strip().splitlines()[-5:]),
     )
@@ -263,6 +287,7 @@ def main() -> int:
             raise SystemExit(f"unknown keys: {', '.join(unknown)}; known: {', '.join(known)}")
         selected = [known[key] for key in args.only]
 
+    args.output_root = args.output_root.resolve()
     results = []
     for script in selected:
         print(f"[run_all] {script.path} ...", flush=True)

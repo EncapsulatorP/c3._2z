@@ -209,7 +209,7 @@ Match. In the fresh A3 list, indices 63 (1.178655) and 62 (1.167605) rank betwee
 
 ## Smoke tests
 
-`python -m pytest tests -q` → 18 passed in about 12 s on the same environment. The smoke tests use reduced parameters and check that each script runs and that a few function values on the named examples are as the scripts print them; they do not assert the statistical numbers in the tables above.
+`python -m pytest tests -q` → 18 passed in about 12 s on the same environment. The smoke tests use reduced parameters and check that each script runs and that a few function values on the named examples are as the scripts print them; they do not assert the statistical numbers in the tables above. After three tests for `run_all.py` were added (relative `--output-root`, summaries from earlier runs), the count is 21 passed in about 12 s.
 
 ## Not covered by this report
 

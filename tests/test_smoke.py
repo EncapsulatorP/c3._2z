@@ -150,3 +150,68 @@ def test_run_all_lists_the_eight_scripts():
     paths = [script.path for script in run_all.SCRIPTS]
     assert paths == [name for name, _ in QUICK_RUNS]
     assert all((ROOT / path).exists() for path in paths)
+
+
+# --- 3. run_all.py behaviour ---------------------------------------------------
+
+def test_run_all_relative_output_root_from_another_directory(tmp_path):
+    """A relative --output-root is taken relative to the caller's directory."""
+    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", MPLBACKEND="Agg")
+    completed = subprocess.run(
+        [sys.executable, str(ROOT / "run_all.py"), "--only", "test4", "--output-root", "rel_out"],
+        cwd=tmp_path, env=env, capture_output=True, text=True, timeout=120,
+    )
+    assert completed.returncode == 0, completed.stderr[-2000:]
+    assert (tmp_path / "rel_out" / "test4" / "summary.txt").exists()
+    assert not (ROOT / "rel_out").exists()
+    row = next(line for line in completed.stdout.splitlines() if line.startswith("| `omega_stability_tests4.py`"))
+    assert "score balanced_12 = 0.991076" in row
+    assert "n/a" not in row and "no fresh summary" not in row
+
+
+def _fake_script(run_all, path):
+    return run_all.Script(
+        "fake", str(path), "fake", "outputs/omega_stability4", (),
+        (("score balanced_12", r"balanced_12 \(122121212\): score=([0-9.]+)"),),
+    )
+
+
+def test_run_all_does_not_report_a_stale_summary(tmp_path):
+    """A summary left by an earlier run is not read when the current run writes none."""
+    run_all = load("run_all")
+    stale = tmp_path / "fake" / "summary.txt"
+    stale.parent.mkdir(parents=True)
+    stale.write_text("- balanced_12 (122121212): score=0.999999\n", encoding="utf-8")
+    old = stale.stat().st_mtime - 3600
+    os.utime(stale, (old, old))
+    exits_early = tmp_path / "exits_early.py"
+    exits_early.write_text("raise SystemExit(3)\n", encoding="utf-8")
+
+    result = run_all.run_script(_fake_script(run_all, exits_early), tmp_path, quick=False, timeout=60)
+
+    assert result.returncode == 3
+    assert result.numbers == [("score balanced_12", "n/a")]
+    assert result.reference_diff == "no fresh summary"
+    assert stale.read_text(encoding="utf-8").startswith("- balanced_12")  # left in place
+
+
+def test_run_all_reads_a_summary_rewritten_by_the_current_run(tmp_path):
+    run_all = load("run_all")
+    stale = tmp_path / "fake" / "summary.txt"
+    stale.parent.mkdir(parents=True)
+    stale.write_text("- balanced_12 (122121212): score=0.999999\n", encoding="utf-8")
+    old = stale.stat().st_mtime - 3600
+    os.utime(stale, (old, old))
+    writes = tmp_path / "writes.py"
+    writes.write_text(
+        "import pathlib, sys\n"
+        "out = pathlib.Path(sys.argv[sys.argv.index('--output-dir') + 1])\n"
+        "out.mkdir(parents=True, exist_ok=True)\n"
+        "(out / 'summary.txt').write_text('- balanced_12 (122121212): score=0.123456\\n')\n",
+        encoding="utf-8",
+    )
+
+    result = run_all.run_script(_fake_script(run_all, writes), tmp_path, quick=False, timeout=60)
+
+    assert result.returncode == 0
+    assert result.numbers == [("score balanced_12", "0.123456")]

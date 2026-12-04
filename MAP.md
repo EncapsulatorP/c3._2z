@@ -6,7 +6,7 @@ This file is a map. It adds no results and changes none. Every description and s
 
 - **All eight test scripts and all three application scripts run to completion** with their default parameters, in about 25 seconds in total (Python 3.11; versions in [`requirements.txt`](requirements.txt)). Record: [`checks/run_report.md`](checks/run_report.md).
 - **One command runs them all** and prints a summary table without writing into `outputs/`: `python run_all.py --applications`.
-- **Smoke tests**: `python -m pytest tests -q` (18 tests, about 12 seconds), also run by CI on `dev`, `qa`, `main`.
+- **Smoke tests**: `python -m pytest tests -q` (21 tests, about 12 seconds), also run by CI on `dev`, `qa`, `main`.
 - **Tests 1, 3, 4 and Applications 1–3 reproduce the numbers in `results.md`.** Tests 2 and 5 reproduce them except for a few values listed in the run report. For Tests 6 and 7 a fresh run reproduces the committed `outputs/*/summary.txt`; those summaries and `results.md` give different numbers (side-by-side tables in the run report).
 - **`index.html` is self-contained**: one file, no build step, no data files to load. Open it in a browser. It links only to images in `assets/`.
 
