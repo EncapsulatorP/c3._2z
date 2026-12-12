@@ -63,3 +63,12 @@ The project grew from Zolton’s question about which patterns in the digits of 
 ## Conjectural · Recamán and exclusion models
 
 The [Recamán lab](index.html#conjectural) compares wall filters, duplicate counts, and alternative step rules over finite runs. Each count refers to the selected rule and step count. A quantitative correspondence with the toy optical blockade remains an open question.
+
+## License
+
+Code is released under the [MIT License](LICENSE). Research notes, proofs and
+figures are released under [CC BY 4.0](LICENSE-CONTENT.md).
+
+<img src="https://raw.githubusercontent.com/EncapsulatorP/EncapsulatorP.github.io/main/assets/onionline.svg" width="420" alt="Onionline: a wireframe torus turns into an onion and then into a Klein bottle. Free the onions from the torus.">
+
+<sub>The “onionline” mark is decorative project artwork and does not modify or restrict either licence.</sub>
